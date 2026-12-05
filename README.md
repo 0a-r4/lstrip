@@ -35,7 +35,7 @@ lstrip build
 | Flag | Short | Description |
 | --- | --- | --- |
 | `--config <path>` | `-c` | Specify config file path (default: `lstrip.toml`) |
-| `--dry-run` | - | Preview summary without writing files to `out_dir` |
+| `--dry-run` |  | Preview summary without writing files to `out_dir` |
 | `--help` | `-h` | Show help message |
 | `--version` | `-v` | Show version information |
 
