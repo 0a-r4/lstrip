@@ -13,7 +13,7 @@
 ## Installation
 
 ```bash
-rokit add 0a-r4/luau-strip
+rokit add 0a-r4/lstrip
 ```
 
 ## Quick Start
