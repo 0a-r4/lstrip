@@ -1,0 +1,81 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: windows-x86_64
+            bin: lstrip.exe
+          - os: macos-latest
+            target: macos-aarch64
+            bin: lstrip
+          - os: ubuntu-latest
+            target: linux-x86_64
+            bin: lstrip
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rokit & Lute
+        uses: rojo-rbx/setup-rokit@v0.1.1
+
+      - name: Run tests
+        shell: bash
+        run: |
+          for f in tests/*.luau; do
+            echo "Running $f..."
+            lute run "$f"
+          done
+
+      - name: Compile binary
+        shell: bash
+        run: lute compile src/main.luau -o "${{ matrix.bin }}"
+
+      - name: Package release archive (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          zip -j "lstrip-${VERSION}-${{ matrix.target }}.zip" "${{ matrix.bin }}"
+
+      - name: Package release archive (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME -replace '^v', ''
+          Compress-Archive -Path "${{ matrix.bin }}" -DestinationPath "lstrip-$version-${{ matrix.target }}.zip"
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lstrip-${{ matrix.target }}
+          path: lstrip-*-${{ matrix.target }}.zip
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: lstrip-*.zip
