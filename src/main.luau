@@ -8,7 +8,7 @@ local process = require("@std/process")
 local config = require("./config")
 local runner = require("./runner")
 
-local VERSION = "0.1.0"
+local VERSION = "0.1.1"
 local DEFAULT_CONFIG_PATH = "lstrip.toml"
 
 local function printUsage()
