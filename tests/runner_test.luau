@@ -193,6 +193,107 @@ local okAll, runErr = pcall(function()
 		assertEq(stats.strippedComments, 3, "dryRun strippedComments")
 		assertArrayEq(stats.modifiedFiles, { "App/Client/View.luau", "App/Main.luau" }, "dryRun modifiedFiles")
 	end)
+
+	test("5. src_dir == out_dir overwrites in place without deleting directory even when clean_out_dir = true", function()
+		setupFixtures()
+		local cfg = buildFixtureConfig("src", "src")
+		assertEq(cfg.clean_out_dir, true, "clean_out_dir is true")
+
+		local stats = runner.run(cfg, { dryRun = false })
+
+		assertEq(stats.ignoredFiles, 2, "ignoredFiles")
+		assertEq(stats.copiedFiles, 2, "copiedFiles")
+		assertEq(stats.processedFiles, 2, "processedFiles")
+		assertEq(stats.strippedComments, 3, "strippedComments")
+		assertArrayEq(stats.modifiedFiles, { "App/Client/View.luau", "App/Main.luau" }, "modifiedFiles")
+
+		-- Ignored files remain intact in place
+		assertEq(
+			fs.readFileToString(path.format(path.join(TMP_ROOT, "src/Packages/Lib.luau"))),
+			"-- package comment\nreturn {}\n",
+			"ignored Packages/Lib.luau preserved"
+		)
+		assertEq(
+			fs.readFileToString(path.format(path.join(TMP_ROOT, "src/App/Auth.spec.luau"))),
+			"-- spec comment\nreturn function() end\n",
+			"ignored Auth.spec.luau preserved"
+		)
+
+		-- Copied files remain intact in place
+		assertEq(
+			fs.readFileToString(path.format(path.join(TMP_ROOT, "src/App/Data/settings.json"))),
+			'{\n  "name": "lstrip",\n  "note": "// keep"\n}\n',
+			"json preserved in place"
+		)
+		assertEq(
+			fs.readFileToString(path.format(path.join(TMP_ROOT, "src/Scripts/Helper.luau"))),
+			"-- should stay intact\nlocal h = 1\nreturn h\n",
+			"non-included luau preserved in place"
+		)
+
+		-- Processed files are overwritten in place with stripped comments
+		assertEq(
+			fs.readFileToString(path.format(path.join(TMP_ROOT, "src/App/Main.luau"))),
+			table.concat({
+				"--!strict",
+				"--- Public API doc",
+				"local Main = {}",
+				"return Main",
+				"",
+			}, "\n"),
+			"App/Main.luau overwritten in place"
+		)
+		assertEq(
+			fs.readFileToString(path.format(path.join(TMP_ROOT, "src/App/Client/View.luau"))),
+			table.concat({
+				"--!strict",
+				"local View = {}",
+				"return View",
+				"",
+			}, "\n"),
+			"App/Client/View.luau overwritten in place"
+		)
+	end)
+
+	test("6. src_dir == out_dir with different path syntax (./ and trailing /) overwrites in place", function()
+		setupFixtures()
+		local cfg = buildFixtureConfig("src", "./src/")
+
+		local stats = runner.run(cfg, { dryRun = false })
+		assertEq(stats.processedFiles, 2, "processedFiles")
+		assertEq(fs.exists(path.format(path.join(TMP_ROOT, "src/App/Main.luau"))), true, "Main.luau still exists")
+		assertEq(
+			fs.readFileToString(path.format(path.join(TMP_ROOT, "src/App/Main.luau"))),
+			table.concat({
+				"--!strict",
+				"--- Public API doc",
+				"local Main = {}",
+				"return Main",
+				"",
+			}, "\n"),
+			"App/Main.luau overwritten in place"
+		)
+	end)
+
+	test("7. out_dir as ancestor of src_dir is blocked from building", function()
+		setupFixtures()
+		local cfg = buildFixtureConfig("src", ".")
+
+		local ok, err = pcall(runner.run, cfg, { dryRun = false })
+		assertEq(ok, false, "should fail when src_dir is inside out_dir")
+		assertEq(string.find(tostring(err), "cannot be inside", 1, true) ~= nil, true, "error message mentions nesting")
+		assertEq(fs.exists(path.format(path.join(TMP_ROOT, "src/App/Main.luau"))), true, "src_dir not deleted")
+	end)
+
+	test("8. out_dir inside src_dir is blocked from building", function()
+		setupFixtures()
+		local cfg = buildFixtureConfig("src", "src/dist")
+
+		local ok, err = pcall(runner.run, cfg, { dryRun = false })
+		assertEq(ok, false, "should fail when out_dir is inside src_dir")
+		assertEq(string.find(tostring(err), "cannot be inside", 1, true) ~= nil, true, "error message mentions nesting")
+		assertEq(fs.exists(path.format(path.join(TMP_ROOT, "src/dist"))), false, "nested out_dir not created")
+	end)
 end)
 
 cleanupTmp()

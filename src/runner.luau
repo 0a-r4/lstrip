@@ -4,6 +4,7 @@
 
 local fs = require("@std/fs")
 local path = require("@std/path")
+local system = require("@std/system")
 
 local config = require("./config")
 local filter = require("./filter")
@@ -31,6 +32,29 @@ local runner = {}
 
 local function normalizeSlashes(p: string): string
 	return (string.gsub(p, "\\", "/"))
+end
+
+local function canonicalizePathForCompare(p: string): string
+	local resolved = normalizeSlashes(path.format(path.resolve(p)))
+	if #resolved > 1 and string.sub(resolved, -1) == "/" then
+		if not (#resolved == 3 and string.match(resolved, "^%a:/$") ~= nil) then
+			resolved = string.sub(resolved, 1, -2)
+		end
+	end
+	if system.win32 then
+		resolved = string.lower(resolved)
+	end
+	return resolved
+end
+
+local function isStrictAncestorPath(ancestorPath: string, targetPath: string): boolean
+	if ancestorPath == targetPath then
+		return false
+	end
+	if ancestorPath == "/" or string.match(ancestorPath, "^%a:/$") ~= nil then
+		return string.sub(targetPath, 1, #ancestorPath) == ancestorPath
+	end
+	return string.sub(targetPath, 1, #ancestorPath + 1) == ancestorPath .. "/"
 end
 
 local function ensureParentDir(filePath: string)
@@ -75,7 +99,19 @@ function runner.run(cfg: Config, options: RunOptions?): RunStats
 		error(`Source path is not a directory: {cfg.src_dir}`)
 	end
 
-	if cfg.clean_out_dir and isWriteEnabled then
+	local canonicalSrcDir = canonicalizePathForCompare(cfg.src_dir)
+	local canonicalOutDir = canonicalizePathForCompare(cfg.out_dir)
+
+	if isStrictAncestorPath(canonicalSrcDir, canonicalOutDir) then
+		error(`out_dir ('{cfg.out_dir}') cannot be inside src_dir ('{cfg.src_dir}')`)
+	end
+	if isStrictAncestorPath(canonicalOutDir, canonicalSrcDir) then
+		error(`src_dir ('{cfg.src_dir}') cannot be inside out_dir ('{cfg.out_dir}')`)
+	end
+
+	local isSameDir = canonicalSrcDir == canonicalOutDir
+
+	if cfg.clean_out_dir and isWriteEnabled and not isSameDir then
 		if fs.exists(cfg.out_dir) then
 			if fs.type(cfg.out_dir) == "dir" then
 				fs.removeDirectory(cfg.out_dir, { recursive = true })
@@ -106,8 +142,10 @@ function runner.run(cfg: Config, options: RunOptions?): RunStats
 			stats.copiedFiles += 1
 			if isWriteEnabled then
 				local destPath = path.format(path.join(cfg.out_dir, fileInfo.relativePath))
-				ensureParentDir(destPath)
-				fs.copy(fileInfo.fullPath, destPath)
+				if canonicalizePathForCompare(fileInfo.fullPath) ~= canonicalizePathForCompare(destPath) then
+					ensureParentDir(destPath)
+					fs.copy(fileInfo.fullPath, destPath)
+				end
 			end
 		elseif resolved.action == "process" then
 			stats.processedFiles += 1
@@ -121,8 +159,11 @@ function runner.run(cfg: Config, options: RunOptions?): RunStats
 
 			if isWriteEnabled then
 				local destPath = path.format(path.join(cfg.out_dir, fileInfo.relativePath))
-				ensureParentDir(destPath)
-				fs.writeStringToFile(destPath, result.code)
+				local isSameFile = canonicalizePathForCompare(fileInfo.fullPath) == canonicalizePathForCompare(destPath)
+				if not (isSameFile and result.code == source) then
+					ensureParentDir(destPath)
+					fs.writeStringToFile(destPath, result.code)
+				end
 			end
 		end
 	end
