@@ -1,6 +1,6 @@
 <div align="center">
   <img src="./assets/icon.webp" alt="Logo" width="120" height="120">
-  <h1>Luau Strip (<code>lstrip</code>)</h1>
+  <h1>lstrip</h1>
   <p>A CLI tool with flexible options for removing comments from Luau code.</p>
 </div>
 
