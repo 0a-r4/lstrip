@@ -47,7 +47,7 @@ jobs:
 
       - name: Compile binary
         shell: bash
-        run: lute compile src/main.luau -o "${{ matrix.bin }}"
+        run: lute compile src/main.luau --output ${{ matrix.bin }}
 
       - name: Package release archive (Unix)
         if: runner.os != 'Windows'
