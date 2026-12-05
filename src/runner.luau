@@ -12,7 +12,6 @@ export type Config = config.Config
 
 export type RunOptions = {
 	dryRun: boolean,
-	check: boolean,
 }
 
 export type RunStats = {
@@ -66,9 +65,8 @@ end
 function runner.run(cfg: Config, options: RunOptions?): RunStats
 	local opts: RunOptions = options or {
 		dryRun = false,
-		check = false,
 	}
-	local isWriteEnabled = not opts.dryRun and not opts.check
+	local isWriteEnabled = not opts.dryRun
 
 	if not fs.exists(cfg.src_dir) then
 		error(`Source directory not found: {cfg.src_dir}`)

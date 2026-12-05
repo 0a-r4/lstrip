@@ -131,7 +131,7 @@ local okAll, runErr = pcall(function()
 		-- Pre-populate stale file in out_dir to verify clean_out_dir = true
 		writeFixtureFile("dist/stale.luau", "-- old file\n")
 
-		local stats = runner.run(cfg, { dryRun = false, check = false })
+		local stats = runner.run(cfg, { dryRun = false })
 
 		assertEq(stats.ignoredFiles, 2, "ignoredFiles")
 		assertEq(stats.copiedFiles, 2, "copiedFiles")
@@ -184,7 +184,7 @@ local okAll, runErr = pcall(function()
 		setupFixtures()
 		local cfg = buildFixtureConfig("src", "dist_dry")
 
-		local stats = runner.run(cfg, { dryRun = true, check = false })
+		local stats = runner.run(cfg, { dryRun = true })
 
 		assertEq(fs.exists(path.format(path.join(TMP_ROOT, "dist_dry"))), false, "out_dir not created in dryRun")
 		assertEq(stats.ignoredFiles, 2, "dryRun ignoredFiles")
@@ -192,35 +192,6 @@ local okAll, runErr = pcall(function()
 		assertEq(stats.processedFiles, 2, "dryRun processedFiles")
 		assertEq(stats.strippedComments, 3, "dryRun strippedComments")
 		assertArrayEq(stats.modifiedFiles, { "App/Client/View.luau", "App/Main.luau" }, "dryRun modifiedFiles")
-	end)
-
-	test("4b. check = true writes nothing (and preserves existing out_dir) while reporting accurate stats", function()
-		setupFixtures()
-		local cfg = buildFixtureConfig("src", "dist_check")
-		writeFixtureFile("dist_check/existing.txt", "keep-me")
-
-		local stats = runner.run(cfg, { dryRun = false, check = true })
-
-		assertEq(
-			fs.exists(path.format(path.join(TMP_ROOT, "dist_check/existing.txt"))),
-			true,
-			"check mode does not clean existing out_dir"
-		)
-		assertEq(
-			fs.exists(path.format(path.join(TMP_ROOT, "dist_check/App/Main.luau"))),
-			false,
-			"check mode does not write processed files"
-		)
-		assertEq(
-			fs.exists(path.format(path.join(TMP_ROOT, "dist_check/Scripts/Helper.luau"))),
-			false,
-			"check mode does not copy files"
-		)
-		assertEq(stats.ignoredFiles, 2, "check ignoredFiles")
-		assertEq(stats.copiedFiles, 2, "check copiedFiles")
-		assertEq(stats.processedFiles, 2, "check processedFiles")
-		assertEq(stats.strippedComments, 3, "check strippedComments")
-		assertArrayEq(stats.modifiedFiles, { "App/Client/View.luau", "App/Main.luau" }, "check modifiedFiles")
 	end)
 end)
 

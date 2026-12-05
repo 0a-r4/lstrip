@@ -24,7 +24,6 @@ local function printUsage()
 	print("Build Options:")
 	print("  -c, --config <path>   Specify config file path (default: lstrip.toml)")
 	print("  --dry-run             Preview summary without writing files to out_dir")
-	print("  --check               Check for strippable comments without writing (exit 1 if found)")
 	print("")
 	print("General Options:")
 	print("  -h, --help            Show this help message")
@@ -76,7 +75,6 @@ end
 local function handleBuild(args: { string }): number
 	local configPath = DEFAULT_CONFIG_PATH
 	local dryRun = false
-	local check = false
 
 	local i = 1
 	while i <= #args do
@@ -103,9 +101,6 @@ local function handleBuild(args: { string }): number
 		elseif arg == "--dry-run" then
 			dryRun = true
 			i += 1
-		elseif arg == "--check" then
-			check = true
-			i += 1
 		else
 			printError(`Unknown option for 'build': {arg}`)
 			return 1
@@ -130,25 +125,12 @@ local function handleBuild(args: { string }): number
 
 	local runOk, statsOrErr = pcall(runner.run, cfg, {
 		dryRun = dryRun,
-		check = check,
 	})
 	if not runOk then
 		printError(formatErrorMessage(statsOrErr))
 		return 1
 	end
 	local stats = statsOrErr :: runner.RunStats
-
-	if check then
-		if stats.strippedComments > 0 then
-			print(`[lstrip check] Found {stats.strippedComments} strippable comment(s) in {#stats.modifiedFiles} file(s):`)
-			for _, filePath in stats.modifiedFiles do
-				print(`  - {filePath}`)
-			end
-			return 1
-		end
-		print(`[lstrip check] OK ({stats.processedFiles} file(s) checked, 0 strippable comments found).`)
-		return 0
-	end
 
 	if dryRun then
 		print("[lstrip dry-run] Summary (no files written):")

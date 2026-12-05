@@ -1,8 +1,14 @@
 <div align="center">
   <img src="./assets/icon.webp" alt="Logo" width="120" height="120">
   <h1>Luau Strip (<code>lstrip</code>)</h1>
-  <p>A Luau-only comment stripper CLI tool powered by the Lute runtime</p>
+  <p>A CLI tool with flexible options for removing comments from Luau code.</p>
 </div>
+
+## When to Use
+
+- **Public Library Releases:** Remove internal notes and dev tags (`TODO`, `FIXME`, `DEBUG`) while preserving public documentation (`---`) and license headers.
+- **Prevent Internal Info Leaks:** Purge sensitive developer notes from specific modules (e.g., anti-cheat or server logic) using path-based `[[overrides]]`.
+- ~~Erase all traces of AI-written code.~~
 
 ## Installation
 
@@ -30,13 +36,9 @@ lstrip build
 | --- | --- | --- |
 | `--config <path>` | `-c` | Specify config file path (default: `lstrip.toml`) |
 | `--dry-run` | - | Preview summary without writing files to `out_dir` |
-| `--check` | - | Check for strippable comments without writing (exits with `1` if found) |
 | `--help` | `-h` | Show help message |
 | `--version` | `-v` | Show version information |
 
 ## Documentation
 
-See [`docs/configuration.md`](docs/configuration.md) for detailed `lstrip.toml` options and `[[overrides]]` syntax.
-
-
-
+comming soon
