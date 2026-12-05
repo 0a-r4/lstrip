@@ -30,8 +30,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Rokit & Lute
-        uses: rojo-rbx/setup-rokit@v0.1.1
+      - name: Install Rokit & Lute
+        shell: bash
+        run: |
+          curl -sSf https://raw.githubusercontent.com/rojo-rbx/rokit/main/scripts/install.sh | bash
+          echo "$HOME/.rokit/bin" >> $GITHUB_PATH
+          "$HOME/.rokit/bin/rokit" install
 
       - name: Run tests
         shell: bash
