@@ -41,4 +41,4 @@ lstrip build
 
 ## Documentation
 
-comming soon
+See the full documentation at [https://0a-r4.github.io/lstrip/](https://0a-r4.github.io/lstrip/).
