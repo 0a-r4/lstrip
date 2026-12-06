@@ -42,7 +42,7 @@ export type ResolvedFileAction =
 local config = {}
 
 local DEFAULT_TEMPLATE = [===[# This file configures lstrip, a comment stripping CLI for Luau.
-# For more information and advanced options, see https://github.com/0a-r4/luau-strip
+# For more information and advanced options, see https://0a-r4.github.io/lstrip/configuration.html
 
 src_dir = "src"
 out_dir = "dist"

@@ -4,3 +4,7 @@ lstrip
 lstrip.exe
 
 tomlRules.md
+
+docs/.vitepress/cache
+docs/.vitepress/dist
+node_modules
