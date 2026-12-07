@@ -1,8 +1,16 @@
 <div align="center">
   <img src="./assets/icon.webp" alt="Logo" width="120" height="120">
   <h1>lstrip</h1>
-  <p>A CLI tool with flexible options for removing comments from Luau code.</p>
+  <p>A configurable CLI tool for selectively removing comments from Luau code.</p>
 </div>
+
+## What is lstrip?
+
+lstrip is a CLI tool for removing comments from Luau code.
+
+Unlike traditional comment strippers, lstrip lets you selectively remove comments using configurable rules, giving you fine-grained control over what gets removed and what stays.
+
+(You can also use it as a regular comment stripper if that's all you need.)
 
 ## When to Use
 
@@ -41,4 +49,4 @@ lstrip build
 
 ## Documentation
 
-See the full documentation at [https://0a-r4.github.io/lstrip/](https://0a-r4.github.io/lstrip/).
+Read the docs at [https://0a-r4.github.io/lstrip](https://0a-r4.github.io/lstrip).

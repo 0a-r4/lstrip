@@ -4,7 +4,7 @@ layout: home
 hero:
   name: "lstrip"
   text: "Flexible comment stripping for Luau"
-  tagline: A CLI tool with flexible options for removing comments from Luau code.
+  tagline: A configurable CLI tool for selectively removing comments from Luau code.
   actions:
     - theme: brand
       text: Getting Started
@@ -18,6 +18,14 @@ features:
   - title: Safe In-Place & Build Modes
     details: Safely overwrite src in-place before commits or output to dist for releases, complete with path-overlap protection and glob exclusions.
 ---
+
+## What is lstrip?
+
+lstrip is a CLI tool for removing comments from Luau code.
+
+Unlike traditional comment strippers, lstrip lets you selectively remove comments using configurable rules, giving you fine-grained control over what gets removed and what stays.
+
+(You can also use it as a regular comment stripper if that's all you need.)
 
 ## When to Use
 
